@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="פגישונים" />
+  <title>אישור יציאה - פגישונים</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #eef2f7;
+      color: #0f2342;
+      overflow-x: hidden;
+    }
+
+    /* רקע אלכסוני כחול-כהה כמו בצילום המסך */
+    .bg-diagonal {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #f4f7fb 0%, #e7eef7 100%);
+      z-index: 0;
+    }
+    .bg-diagonal::before {
+      content: "";
+      position: absolute;
+      top: -12%;
+      right: -25%;
+      width: 150%;
+      height: 56%;
+      background: linear-gradient(135deg, #0b2d68 0%, #164899 100%);
+      transform: rotate(-16deg);
+      transform-origin: center;
+    }
+    .bg-diagonal::after {
+      content: "";
+      position: absolute;
+      bottom: -18%;
+      left: -25%;
+      width: 150%;
+      height: 40%;
+      background: linear-gradient(135deg, #0d3273 0%, #143f88 100%);
+      transform: rotate(-16deg);
+      transform-origin: center;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 86px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 26px;
+      box-shadow: 0 18px 42px rgba(9, 28, 66, 0.24);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* כותרת כחולה עליונה */
+    .card-header {
+      background: linear-gradient(180deg, #0c2c63 0%, #15428c 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 20px 16px 24px;
+    }
+    .card-header h1 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .card-header p {
+      margin: 6px 0 14px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 4px 16px;
+      font-size: 31px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .brand-logo::before {
+      content: "";
+      position: absolute;
+      inset: -2px 0;
+      border: 3px solid #68d3a8;
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      pointer-events: none;
+    }
+
+    /* רשת 6 כרטיסיות */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 18px 16px 24px;
+    }
+    .field-box {
+      background: #f7f9fc;
+      border: 1px solid #e3e9f2;
+      border-radius: 16px;
+      padding: 12px 14px;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .field-box:active { transform: scale(0.98); border-color: #68d3a8; }
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #5d6d87;
+      text-align: right;
+    }
+    .field-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f2342;
+      text-align: right;
+      min-height: 22px;
+      word-break: break-word;
+    }
+
+    /* רצועה ירוקה תחתונה */
+    .approval-drawer {
+      background: linear-gradient(180deg, #dff7e7 0%, #c8f0d6 100%);
+      padding: 14px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.25s ease, padding 0.25s ease;
+      position: relative;
+    }
+    .drawer-handle {
+      width: 54px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      margin-bottom: 14px;
+    }
+    .check-circle {
+      width: 118px;
+      height: 62px;
+      border-radius: 118px 118px 0 0;
+      background: #6ba336;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+      box-shadow: 0 6px 16px rgba(107, 163, 54, 0.35);
+      transition: transform 0.28s ease, border-radius 0.28s ease, width 0.28s ease, height 0.28s ease;
+    }
+    .check-circle svg {
+      width: 34px;
+      height: 34px;
+      stroke: #ffffff;
+      stroke-width: 4.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .teacher-box {
+      display: none;
+      margin-top: 14px;
+      width: 100%;
+      max-width: 310px;
+      background: #ffffff;
+      color: #0f2342;
+      border: 2px solid #d1e7da;
+      border-radius: 16px;
+      padding: 11px 14px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .approval-drawer.open .teacher-box {
+      display: block;
+    }
+    .approval-drawer.open .check-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      align-items: center;
+      padding-bottom: 0;
+      transform: translateY(-2px);
+    }
+    .teacher-box.approved {
+      background: #22c55e;
+      color: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.24);
+    }
+    .teacher-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    /* כפתורים צפים בפינות */
+    .fab-chat {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 5;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: #13397a;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(10, 30, 68, 0.35);
+      cursor: pointer;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fab-acc {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 5;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: none;
+      background: #13397a;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(10, 30, 68, 0.28);
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* חלונית עריכה */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 21, 45, 0.55);
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+    .modal h2 { margin: 0 0 14px; font-size: 19px; }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .modal-field { display: flex; flex-direction: column; gap: 4px; }
+    .modal-field.full { grid-column: 1 / -1; }
+    .modal-field label { font-size: 12px; font-weight: 700; color: #475569; }
+    .modal-field input {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      justify-content: space-between;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-clear { background: #fee2e2; color: #991b1b; }
+    .btn-cancel { background: #e2e8f0; color: #1e293b; }
+    .btn-save { background: #15428c; color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="bg-diagonal"></div>
+
+  <main class="app-shell">
+    <section class="card" aria-label="אישור יציאה">
+      <header class="card-header">
+        <h1>אישור יציאה</h1>
+        <p>מסך אישור שחרור - נא להציג לשומר</p>
+        <div class="brand-logo">פגישונים</div>
+      </header>
+
+      <div class="grid">
+        <div class="field-box" data-field="className">
+          <span class="field-label">כיתה</span>
+          <span class="field-value" id="val-className"></span>
+        </div>
+        <div class="field-box" data-field="student">
+          <span class="field-label">תלמיד</span>
+          <span class="field-value" id="val-student"></span>
+        </div>
+        <div class="field-box" data-field="time">
+          <span class="field-label">שעה</span>
+          <span class="field-value" id="val-time"></span>
+        </div>
+        <div class="field-box" data-field="date">
+          <span class="field-label">תאריך</span>
+          <span class="field-value" id="val-date"></span>
+        </div>
+        <div class="field-box" data-field="recurrence">
+          <span class="field-label">מחזוריות</span>
+          <span class="field-value" id="val-recurrence"></span>
+        </div>
+        <div class="field-box" data-field="reason">
+          <span class="field-label">סיבה</span>
+          <span class="field-value" id="val-reason"></span>
+        </div>
+      </div>
+
+      <div class="approval-drawer" id="approvalDrawer">
+        <div class="drawer-handle"></div>
+        <div class="check-circle" id="checkCircle" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg>
+        </div>
+        <div class="teacher-box" id="teacherBox">
+          <span id="teacherText">אושר ע״י (מורה)</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab-chat" id="openEditorBtn" title="עריכת פרטים" aria-label="עריכת פרטים">💬</button>
+  <button class="fab-acc" id="accBtn" title="נגישות" aria-label="נגישות">♿</button>
+
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <h2>עריכת פרטי אישור</h2>
+      <div class="modal-grid">
+        <div class="modal-field">
+          <label for="inp-student">תלמיד</label>
+          <input id="inp-student" type="text" />
+        </div>
+        <div class="modal-field">
+          <label for="inp-className">כיתה</label>
+          <input id="inp-className" type="text" />
+        </div>
+        <div class="modal-field">
+          <label for="inp-date">תאריך</label>
+          <input id="inp-date" type="text" />
+        </div>
+        <div class="modal-field">
+          <label for="inp-time">שעה</label>
+          <input id="inp-time" type="text" />
+        </div>
+        <div class="modal-field">
+          <label for="inp-reason">סיבה</label>
+          <input id="inp-reason" type="text" />
+        </div>
+        <div class="modal-field">
+          <label for="inp-recurrence">מחזוריות</label>
+          <input id="inp-recurrence" type="text" />
+        </div>
+        <div class="modal-field full">
+          <label for="inp-teacher">מורה מאשר</label>
+          <input id="inp-teacher" type="text" placeholder="למשל: יוסי כהן" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-clear" id="clearAllBtn" type="button">נקה הכל</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-cancel" id="cancelModalBtn" type="button">ביטול</button>
+          <button class="btn btn-save" id="saveModalBtn" type="button">שמור</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pgishonim_exit_pass_v2_empty";
+    const defaultState = {
+      student: "",
+      className: "",
+      date: "",
+      time: "",
+      reason: "",
+      recurrence: "",
+      teacher: "",
+      drawerOpen: false,
+      teacherApproved: false
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function render() {
+      for (const k of ["student", "className", "date", "time", "reason", "recurrence"]) {
+        document.getElementById("val-" + k).textContent = state[k] || "";
+      }
+      const drawer = document.getElementById("approvalDrawer");
+      drawer.classList.toggle("open", !!state.drawerOpen);
+
+      const box = document.getElementById("teacherBox");
+      if (!box.querySelector("input")) {
+        const label = state.teacher.trim() ? `אושר ע״י ${state.teacher.trim()}` : "אושר ע״י (מורה)";
+        box.innerHTML = `<span id="teacherText">${escapeHtml(label)}</span>`;
+      }
+      box.classList.toggle("approved", !!(state.teacher.trim() && state.teacherApproved));
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    const drawer = document.getElementById("approvalDrawer");
+    const teacherBox = document.getElementById("teacherBox");
+
+    drawer.addEventListener("click", (e) => {
+      if (teacherBox.contains(e.target)) return;
+      state.drawerOpen = !state.drawerOpen;
+      if (!state.drawerOpen) state.teacherApproved = false;
+      saveState();
+      render();
+    });
+
+    function startInlineTeacherEdit() {
+      if (teacherBox.querySelector("input")) return;
+      state.drawerOpen = true;
+      render();
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "teacher-input";
+      input.placeholder = "שם המורה";
+      input.value = state.teacher || "";
+      teacherBox.innerHTML = "";
+      teacherBox.appendChild(input);
+      input.focus();
+
+      let done = false;
+      const finish = (commit) => {
+        if (done) return;
+        done = true;
+        if (commit) {
+          state.teacher = input.value.trim();
+          if (!state.teacher) state.teacherApproved = false;
+          saveState();
+        }
+        render();
+      };
+
+      input.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { ev.preventDefault(); finish(true); }
+        if (ev.key === "Escape") { ev.preventDefault(); finish(false); }
+      });
+      input.addEventListener("blur", () => finish(true));
+    }
+
+    teacherBox.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (teacherBox.querySelector("input")) return;
+      if (!state.teacher.trim()) {
+        startInlineTeacherEdit();
+      } else {
+        state.teacherApproved = !state.teacherApproved;
+        saveState();
+        render();
+      }
+    });
+
+    teacherBox.addEventListener("dblclick", (e) => {
+      e.stopPropagation();
+      startInlineTeacherEdit();
+    });
+
+    const modal = document.getElementById("editorModal");
+    function openModal(focusKey) {
+      for (const k of ["student", "className", "date", "time", "reason", "recurrence", "teacher"]) {
+        document.getElementById("inp-" + k).value = state[k] || "";
+      }
+      modal.classList.add("show");
+      if (focusKey && document.getElementById("inp-" + focusKey)) {
+        document.getElementById("inp-" + focusKey).focus();
+      }
+    }
+
+    document.querySelectorAll(".field-box").forEach(box => {
+      box.addEventListener("click", () => openModal(box.dataset.field));
+    });
+    document.getElementById("openEditorBtn").addEventListener("click", () => openModal("student"));
+    document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("show"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("show"); });
+
+    document.getElementById("saveModalBtn").addEventListener("click", () => {
+      for (const k of ["student", "className", "date", "time", "reason", "recurrence", "teacher"]) {
+        state[k] = document.getElementById("inp-" + k).value.trim();
+      }
+      if (!state.teacher) state.teacherApproved = false;
+      saveState();
+      render();
+      modal.classList.remove("show");
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      state = { ...defaultState };
+      saveState();
+      render();
+      modal.classList.remove("show");
+    });
+
+    document.getElementById("accBtn").addEventListener("click", () => {
+      const current = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      document.documentElement.style.fontSize = current >= 19 ? "16px" : (current + 1.5) + "px";
+    });
+
+    render();
+  </script>
+</body>
+</html>
